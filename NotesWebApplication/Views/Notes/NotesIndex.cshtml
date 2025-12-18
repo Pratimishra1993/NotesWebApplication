@@ -1,0 +1,48 @@
+﻿@model List<NotesModel>
+
+<h2>My Notes</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+<form asp-action="CreateNotes" method="post">
+    <textarea name="Notes" class="form-control" required></textarea>
+
+    <select name="Priority" class="form-select mt-2">
+        <option value="High">High</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Low">Low</option>
+    </select>
+
+    <button class="btn btn-primary mt-2">Add Note</button>
+</form>
+
+<hr />
+
+@foreach (var note in Model)
+{
+    <div class="note-card @note.Priority.ToString().ToLower()">
+        <form asp-action="EditNotes" method="post">
+            <input type="hidden" name="noteId" value="@note.NoteId" />
+
+            <textarea name="notesContain" class="form-control"
+                  onchange="this.form.submit()">@note.Notes</textarea>
+
+            <select name="priority" class="form-select mt-1"
+                    onchange="this.form.submit()">
+                <option value="High" selected="@(note.Priority == NotesWebApplication.NotesCommon.GlobalEnums.NotePriority.High)">High</option>
+                <option value="Medium" selected="@(note.Priority == NotesWebApplication.NotesCommon.GlobalEnums.NotePriority.Medium)">Medium</option>
+                <option value="Low" selected="@(note.Priority == NotesWebApplication.NotesCommon.GlobalEnums.NotePriority.Low)">Low</option>
+            </select>
+        </form>
+
+        <form asp-action="DeleteNotes" method="post">
+            <input type="hidden" name="noteId" value="@note.NoteId" />
+            <button class="btn btn-danger btn-sm mt-1">Delete</button>
+        </form>
+    </div>
+}
